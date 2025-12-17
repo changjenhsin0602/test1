@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>創意路口大挑戰 - 英文複習遊戲</title>
+    <style>
+        /* 基礎 CSS 樣式，確保在手機和電腦上都可讀 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #007bff;
+            text-align: center;
+        }
+        .question-card {
+            background-color: #e9ecef;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #007bff;
+        }
+        .feedback {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+        .correct { background-color: #d4edda; color: #155724; }
+        .incorrect { background-color: #f8d7da; color: #721c24; }
+        .hint-button {
+            background-color: #ffc107;
+            color: #333;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .input-box {
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            margin: 0 5px;
+            width: 100px; /* 統一輸入框寬度 */
+            text-align: center;
+        }
+        .submit-button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .score-board {
+            text-align: center;
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            padding: 10px;
+            border: 1px dashed #007bff;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>創意路口大挑戰</h1>
+    <div class="score-board">
+        分數: <span id="score">0</span> | 
+        進度: <span id="progress">0</span>/4
+    </div>
+
+    <div id="game-area">
+        <div id="q1" class="question-card">
+            <h2>🚦 關卡一：證明是誰？</h2>
+            <p>This proved 
+                <input type="text" id="q1-a" class="input-box" placeholder="A"> fun for 
+                <input type="text" id="q1-b" class="input-box" placeholder="B"> the dancer 
+                <input type="text" id="q1-c" class="input-box" placeholder="C"> the pedestrians.
+            </p>
+            <button onclick="checkQ1()" class="submit-button">提交答案</button>
+            <div id="q1-feedback" class="feedback" style="display:none;"></div>
+        </div>
+
+        <div id="q2" class="question-card" style="display:none;">
+            <h2>🚦 關卡二：歸因同義詞</h2>
+            <p>請問以下哪個片語**不是** 'Thanks to' 的同義詞？</p>
+            <div>
+                <input type="radio" name="q2-option" value="due to"> due to<br>
+                <input type="radio" name="q2-option" value="except for"> except for<br>
+                <input type="radio" name="q2-option" value="owing to"> owing to<br>
+                <input type="radio" name="q2-option" value="because of"> because of
+            </div>
+            <button onclick="checkQ2()" class="submit-button">提交答案</button>
+            <div id="q2-feedback" class="feedback" style="display:none;"></div>
+        </div>
+
+        <div id="q3" class="question-card" style="display:none;">
+            <h2>🚦 關卡三：創意動名詞</h2>
+            <p>請將括號內的動詞 'add' 填入正確的形式：</p>
+            <p>It was by 
+                <input type="text" id="q3-a" class="input-box" placeholder="(add)"> a little fun that the experiment was successful.
+            </p>
+            <button onclick="checkQ3()" class="submit-button">提交答案</button>
+            <div id="q3-feedback" class="feedback" style="display:none;"></div>
+        </div>
+        
+        <div id="q4" class="question-card" style="display:none;">
+            <h2>🚦 關卡四：單字考驗</h2>
+            <p>請將英文單字填入對應的中文解釋：</p>
+            <p>例行公事 (每天重複做的事): <input type="text" id="q4-a" class="input-box" placeholder="英文單字"></p>
+            <p>實驗 (科學測試): <input type="text" id="q4-b" class="input-box" placeholder="英文單字"></p>
+            <button onclick="checkQ4()" class="submit-button">提交答案</button>
+            <div id="q4-feedback" class="feedback" style="display:none;"></div>
+        </div>
+
+        <div id="game-over" style="display:none; text-align: center;">
+            <h2>🏆 恭喜您！挑戰成功！</h2>
+            <p id="final-score"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let score = 0;
+    let currentQuestion = 1;
+    let answeredQuestions = 0;
+    const totalQuestions = 4;
+
+    function updateScoreBoard() {
+        document.getElementById('score').textContent = score;
+        document.getElementById('progress').textContent = answeredQuestions;
+    }
+
+    function showFeedback(id, message, isCorrect) {
+        const feedbackElement = document.getElementById(id);
+        feedbackElement.textContent = message;
+        feedbackElement.className = isCorrect ? 'feedback correct' : 'feedback incorrect';
+        feedbackElement.style.display = 'block';
+    }
+
+    function nextQuestion() {
+        // 隱藏當前問題
+        document.getElementById(`q${currentQuestion}`).style.display = 'none';
+        
+        currentQuestion++;
+        
+        if (currentQuestion > totalQuestions) {
+            // 遊戲結束
+            document.getElementById('game-over').style.display = 'block';
+            document.getElementById('final-score').textContent = `您的最終得分是：${score} 分。`;
+            return;
+        }
+
+        // 顯示下一個問題
+        document.getElementById(`q${currentQuestion}`).style.display = 'block';
+        updateScoreBoard();
+    }
+
+    // 關卡一檢查
+    function checkQ1() {
+        const a = document.getElementById('q1-a').value.toLowerCase().trim();
+        const b = document.getElementById('q1-b').value.toLowerCase().trim();
+        const c = document.getElementById('q1-c').value.toLowerCase().trim();
+
+        const correctA = 'to be';
+        const correctB = 'both';
+        const correctC = 'and';
+
+        const isCorrect = (a === correctA) && (b === correctB) && (c === correctC);
+
+        if (isCorrect) {
+            score += 100;
+            answeredQuestions++;
+            showFeedback('q1-feedback', '🎉 結構正確！Prove to be 和 Both... and... 是重點！', true);
+            setTimeout(nextQuestion, 1500);
+        } else {
+            showFeedback('q1-feedback', `❌ 答案錯誤。A: ${correctA}, B: ${correctB}, C: ${correctC}`, false);
+        }
+        updateScoreBoard();
+    }
+
+    // 關卡二檢查
+    function checkQ2() {
+        const selected = document.querySelector('input[name="q2-option"]:checked');
+        const isCorrect = selected && selected.value === 'except for';
+
+        if (isCorrect) {
+            score += 100;
+            answeredQuestions++;
+            showFeedback('q2-feedback', '🎉 優秀！ "except for" (除了...) 不是歸因片語。', true);
+            setTimeout(nextQuestion, 1500);
+        } else {
+            showFeedback('q2-feedback', '❌ 答案錯誤。請再想想哪個詞不是表示「歸因於」。', false);
+        }
+        updateScoreBoard();
+    }
+
+    // 關卡三檢查
+    function checkQ3() {
+        const answer = document.getElementById('q3-a').value.toLowerCase().trim();
+        const isCorrect = answer === 'adding';
+
+        if (isCorrect) {
+            score += 100;
+            answeredQuestions++;
+            showFeedback('q3-feedback', '🎉 答對了！介詞 by 後必須接動名詞 (adding)！', true);
+            setTimeout(nextQuestion, 1500);
+        } else {
+            showFeedback('q3-feedback', '❌ 答案錯誤。請注意介詞 by 後面的動詞形式。', false);
+        }
+        updateScoreBoard();
+    }
+
+    // 關卡四檢查
+    function checkQ4() {
+        const a = document.getElementById('q4-a').value.toLowerCase().trim();
+        const b = document.getElementById('q4-b').value.toLowerCase().trim();
+
+        const correctA = 'routine';
+        const correctB = 'experiment';
+
+        const isCorrect = (a === correctA) && (b === correctB);
+
+        if (isCorrect) {
+            score += 100;
+            answeredQuestions++;
+            showFeedback('q4-feedback', '🎉 詞彙掌握得很好！', true);
+            setTimeout(nextQuestion, 1500);
+        } else {
+            showFeedback('q4-feedback', `❌ 答案錯誤。例行公事: ${correctA}, 實驗: ${correctB}`, false);
+        }
+        updateScoreBoard();
+    }
+</script>
+
+</body>
+</html>
